@@ -3,6 +3,7 @@ import logging
 
 from .pytorch_converter import PyTorchConverter
 from .text_converter import TextConverter
+from .llm_converter import LLMConverter
 
 
 def setup_logging(log_filename: str) -> None:
@@ -30,6 +31,12 @@ def convert_text(args: argparse.Namespace) -> None:
     converter.convert()
 
 
+def convert_llm(args: argparse.Namespace) -> None:
+    """Convert PD_Disaggregation LLM trace text to Chakra execution trace."""
+    converter = LLMConverter(args.input, args.output, args.num_npus, args.npu_offset, args.local_offloading)
+    converter.convert()
+
+
 def convert_pytorch(args: argparse.Namespace) -> None:
     """Convert PyTorch input trace to Chakra execution trace."""
     converter = PyTorchConverter()
@@ -49,6 +56,16 @@ def main() -> None:
     parser.add_argument("--log-filename", type=str, default="debug.log", help="Log filename")
 
     subparsers = parser.add_subparsers(title="subcommands", description="Valid subcommands", help="Input type")
+
+    llm_parser = subparsers.add_parser(
+        "LLM", help="Convert PD_Disaggregation LLM trace text to Chakra protobuf execution traces"
+    )
+    llm_parser.add_argument("--input", type=str, required=True, help="Input PD_Disaggregation LLM trace text file")
+    llm_parser.add_argument("--output", type=str, required=True, help="Output Chakra execution trace filename prefix")
+    llm_parser.add_argument("--num-npus", type=int, required=True, help="Number of NPU traces to generate")
+    llm_parser.add_argument("--npu-offset", type=int, default=0, help="First NPU id for generated .et files")
+    llm_parser.add_argument("--local-offloading", action="store_true", help="Accepted for compatibility")
+    llm_parser.set_defaults(func=convert_llm)
 
     pytorch_parser = subparsers.add_parser(
         "PyTorch",
@@ -111,7 +128,7 @@ def main() -> None:
     if "func" in args:
         setup_logging(args.log_filename)
         args.func(args)
-        logging.info(f"Conversion successful. Output file is available at {args.output}.")
+        # logging.info(f"Conversion successful. Output file is available at {args.output}.")
     else:
         parser.print_help()
 
