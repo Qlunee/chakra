@@ -57,7 +57,7 @@ class LLMConverter:
         with open(self.input_filename, "r") as f:
             mode_line = f.readline().strip()
             mode = mode_line.split()[0].upper() if mode_line else ""
-            if mode not in {"LLM", "EVENT", "PREFILL", "DECODE"}:
+            if mode not in {"LLM", "EVENT", "PREFILL", "DECODE", "COLOCATED"}:
                 raise ValueError(f"Unsupported LLM trace mode: {mode_line}")
             num_layers = int(f.readline().strip())
             f.readline()
